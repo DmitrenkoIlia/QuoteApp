@@ -9,17 +9,30 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.example.app.navigation.AppNavigation
 import com.example.app.ui.AppTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+
+
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var settingsManager: SettingsManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        settingsManager = SettingsManager(applicationContext)
+
         setContent {
-            AppTheme {
+
+            val isDarkMode by settingsManager.isDarkMode.collectAsState(initial = false)
+
+            AppTheme(darkTheme = isDarkMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppNavigation()
+                    AppNavigation(isDarkMode = isDarkMode)
                 }
             }
         }

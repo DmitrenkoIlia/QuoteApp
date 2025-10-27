@@ -12,7 +12,7 @@ data class MainScreenUiState(
     val quoteText: String = "Завантаження цитати...",
     val quoteAuthor: String = "",
     val isLoading: Boolean = true,
-    val isFavorite: Boolean = false // Потрібно буде реалізувати перевірку
+    val isFavorite: Boolean = false
 )
 
 class MainViewModel(private val repository: QuoteRepository) : ViewModel() {
@@ -50,10 +50,9 @@ class MainViewModel(private val repository: QuoteRepository) : ViewModel() {
                 text = currentQuote.quoteText,
                 author = currentQuote.quoteAuthor
             )
-            // Тут логіка: якщо вже в улюблених - видалити, якщо ні - додати
-            // Для простоти, поки що просто додаємо
+
             repository.addToFavorites(entity)
-            _uiState.value = _uiState.value.copy(isFavorite = true) // Оновити стан
+            _uiState.value = _uiState.value.copy(isFavorite = true)
         }
     }
 }

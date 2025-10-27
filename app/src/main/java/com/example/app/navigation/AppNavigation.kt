@@ -24,9 +24,12 @@ import com.example.app.ui.MainScreen
 import com.example.app.ui.MainViewModelFactory
 import com.example.app.ui.FavoritesViewModelFactory
 import com.example.app.ui.FavoritesScreen
+import com.example.app.SettingsManager
+import com.example.app.ui.SettingsScreen
+import com.example.app.ui.SettingsViewModelFactory
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(isDarkMode: Boolean) {
     val navController = rememberNavController()
 
     val items = listOf(
@@ -76,7 +79,8 @@ fun AppNavigation() {
                 val viewModelFactory = MainViewModelFactory(repository)
 
                 MainScreen(
-                    mainViewModel = viewModel(factory = viewModelFactory)
+                    mainViewModel = viewModel(factory = viewModelFactory),
+                    isDarkMode = isDarkMode
                 )
             }
             composable(Screen.Favorites.route) {
@@ -89,28 +93,13 @@ fun AppNavigation() {
                     favoritesViewModel = viewModel(factory = viewModelFactory)
                 )}
             composable(Screen.Settings.route) {
-                SettingsScreenPlaceholder()
+                val context = LocalContext.current
+                val settingsManager = SettingsManager(context.applicationContext)
+                val viewModelFactory = SettingsViewModelFactory(settingsManager)
+                SettingsScreen(
+                    settingsViewModel = viewModel(factory = viewModelFactory)
+                )
             }
         }
-    }
-}
-
-@Composable
-fun FavoritesScreenPlaceholder() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("Екран обраних цитат", fontSize = 24.sp)
-    }
-}
-
-@Composable
-fun SettingsScreenPlaceholder() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("Екран налаштувань", fontSize = 24.sp)
     }
 }

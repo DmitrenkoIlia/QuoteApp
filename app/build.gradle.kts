@@ -37,10 +37,6 @@ android {
         compose = true
     }
     composeOptions {
-        // 'libs.versions.composeCompiler.get()' бере версію
-        // з вашого файлу `libs.versions.toml`.
-        // Переконайтеся, що у `libs.versions.toml` у секції [versions]
-        // є запис типу `composeCompiler = "1.5.10"`
         kotlinCompilerExtensionVersion = libs.versions.composeCompiler.get()
     }
 

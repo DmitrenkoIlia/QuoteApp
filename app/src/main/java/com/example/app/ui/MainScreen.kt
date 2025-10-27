@@ -15,20 +15,23 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.app.MainViewModel
 
 @Composable
-fun MainScreen(mainViewModel: MainViewModel = viewModel()) { // Тут буде DI
+fun MainScreen(mainViewModel: MainViewModel, isDarkMode: Boolean) {
     val uiState by mainViewModel.uiState.collectAsState()
+
+    val gradientColors = if (isDarkMode) {
+        listOf(Color(0xFF0D1B2A), Color(0xFF000814))
+    } else {
+        listOf(Color(0xFFE3F2FD), Color(0xFFBBDEFB))
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFFE3F2FD), Color(0xFFBBDEFB))
-                )
+                brush = Brush.verticalGradient(colors = gradientColors)
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -39,7 +42,6 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) { // Тут буде 
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Анімація зміни тексту
             AnimatedContent(
                 targetState = uiState.quoteText,
                 transitionSpec = {
@@ -55,12 +57,13 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) { // Тут буде 
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = "- ${uiState.quoteAuthor}",
-                style = MaterialTheme.typography.bodyLarge,
-                // Виправлено: align працює в ColumnScope, тому .align() тут правильний
-                modifier = Modifier.align(Alignment.End)
-            )
+            if (uiState.quoteAuthor.isNotEmpty()) {
+                Text(
+                    text = "- ${uiState.quoteAuthor}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.align(Alignment.End)
+                )
+            }
 
             Spacer(modifier = Modifier.height(48.dp))
 
@@ -68,13 +71,17 @@ fun MainScreen(mainViewModel: MainViewModel = viewModel()) { // Тут буде 
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 IconButton(onClick = { mainViewModel.loadNewQuote() }) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Оновити цитату")
+                    Icon(
+                        Icons.Default.Refresh,
+                        contentDescription = "Оновити цитату",
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
                 }
                 IconButton(onClick = { mainViewModel.toggleFavorite() }) {
                     Icon(
                         imageVector = if (uiState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = "Додати в улюблене",
-                        tint = if (uiState.isFavorite) Color.Red else Color.Gray
+                        tint = if (uiState.isFavorite) Color.Red else MaterialTheme.colorScheme.onBackground
                     )
                 }
             }
